@@ -73,7 +73,36 @@ def speech_to_text(audio_binary):
 
 # Text-to-speech function
 def text_to_speech(text, voice=""):
-    return None
+
+    # Set up Watson Text-to-Speech API URL
+    base_url = 'https://sn-watson-tts.labs.skills.network'
+    api_url = base_url + '/text-to-speech/api/v1/synthesize?output=output_text.wav'
+
+    # Add the selected voice if provided
+    if voice != "" and voice != "default":
+        api_url += "&voice=" + voice
+
+    # Set up request headers
+    headers = {
+        'Accept': 'audio/wav',
+        'Content-Type': 'application/json',
+    }
+
+    # Set up request body
+    json_data = {
+        'text': text,
+    }
+
+    # Send HTTP POST request
+    response = requests.post(
+        api_url,
+        headers=headers,
+        json=json_data
+    )
+
+    print('Text-to-Speech response:', response)
+
+    return response.content
 
 
 # Watsonx message processing function
