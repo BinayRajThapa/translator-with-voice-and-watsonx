@@ -3,6 +3,7 @@
 from ibm_watsonx_ai.foundation_models import ModelInference
 from ibm_watsonx_ai import Credentials
 from ibm_watsonx_ai.foundation_models.schema import TextChatParameters
+import requests
 
 
 # Define the project ID
@@ -37,7 +38,37 @@ model = ModelInference(
 
 # Speech-to-text function
 def speech_to_text(audio_binary):
-    return None
+
+    # Set up Watson Speech-to-Text API URL
+    base_url = 'https://sn-watson-stt.labs.skills.network'
+    api_url = base_url + '/speech-to-text/api/v1/recognize'
+
+    # Set up parameters
+    params = {
+        'model': 'en-US_Multimedia',
+    }
+
+    # Send HTTP POST request
+    response = requests.post(
+        api_url,
+        params=params,
+        data=audio_binary
+    ).json()
+
+    # Extract the transcription
+    text = 'null'
+
+    while bool(response.get('results')):
+        print('Speech-to-Text response:', response)
+
+        text = response.get('results').pop().get(
+            'alternatives'
+        ).pop().get('transcript')
+
+        print('Recognised text:', text)
+        return text
+
+    return text
 
 
 # Text-to-speech function
