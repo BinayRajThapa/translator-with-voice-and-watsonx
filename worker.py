@@ -107,10 +107,17 @@ def text_to_speech(text, voice=""):
 
 # Watsonx message processing function
 def watsonx_process_message(user_message):
-    response = model.generate_text(
-        prompt=user_message
+    messages = [
+        {
+            "role": "user",
+            "content": user_message
+        }
+    ]
+
+    response = model.chat(
+        messages=messages
     )
 
     print("Watsonx response:", response)
 
-    return response
+    return response["choices"][0]["message"]["content"]
